@@ -1,0 +1,18 @@
+{
+  "id":"./",
+  "name":"雀研 · 日本麻将训练室",
+  "short_name":"雀研",
+  "description":"四人日麻，离线对战与实战训练",
+  "lang":"zh-CN",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"any",
+  "background_color":"#0a1a1b",
+  "theme_color":"#0a1a1b",
+  "icons":[
+    {"src":"assets/icon-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"assets/icon-512.png","type":"image/png","sizes":"512x512"},
+    {"src":"assets/icon-512.png","type":"image/png","sizes":"512x512","purpose":"maskable"}
+  ]
+}
