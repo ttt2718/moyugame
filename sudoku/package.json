@@ -1,0 +1,10 @@
+{
+  "name": "jiuge-sudoku",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/engine.mjs && node tests/import.mjs && node tests/pool.mjs && node tests/game.mjs",
+    "start": "python3 -m http.server 8080 --bind 127.0.0.1"
+  }
+}

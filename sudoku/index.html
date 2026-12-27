@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="九格数独">
+  <meta name="description" content="九格数独，专注高难度的轻量数独。支持铅笔、自动候选数、分步逻辑提示和导入题目。">
+  <title>九格数独 · Sudoku</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script>
+    try { document.documentElement.dataset.theme=localStorage.getItem('jiuge:theme')||'' } catch {}
+  </script>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <h1><img src="./mark.svg" alt="" width="34" height="34">九格<span>SUDOKU</span></h1>
+      <nav aria-label="主菜单">
+        <button id="library" data-icon="books">题库</button>
+        <button id="import" data-icon="upload">导入</button>
+        <span class="divider"></span>
+        <button id="theme" class="icon" data-icon="moon" aria-label="切换深色模式"></button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="arena">
+      <section class="play" aria-label="数独棋盘">
+        <div class="status">
+          <button id="choose" aria-label="选择难度与题目">
+            <span class="badge" data-icon="level"><span id="level"></span></span>
+            <span id="number"></span><span data-icon="down"></span>
+          </button>
+          <div class="timing">
+            <span data-icon="clock" aria-hidden="true"></span><time id="clock">00:00</time>
+            <button id="pause" class="icon" data-icon="pause" aria-label="暂停"></button>
+          </div>
+        </div>
+        <div class="board-wrap">
+          <div id="board" class="board" role="group" aria-label="9 行 9 列数独"></div>
+          <button id="resume" hidden><span data-icon="play">继续游戏</span></button>
+        </div>
+      </section>
+      <section id="controls" aria-label="填数区">
+        <div class="modes">
+          <button id="ink" data-icon="pen" aria-pressed="true">填数</button>
+          <button id="pencil" data-icon="pencil" aria-pressed="false">铅笔</button>
+        </div>
+        <div id="keys" aria-label="数字键盘"></div>
+        <div class="tools">
+          <button id="undo" data-icon="undo">撤销</button>
+          <button id="erase" data-icon="eraser">擦除</button>
+          <button id="mobilePencil" class="mobile" data-icon="pencil" aria-pressed="false">铅笔</button>
+          <button id="auto" data-icon="auto" aria-pressed="false">自动铅笔</button>
+          <button id="mobileHint" class="mobile" data-icon="bulb">提示</button>
+        </div>
+        <button class="primary" id="hint" data-icon="bulb">提示</button>
+      </section>
+      <section id="guide" hidden aria-live="polite" aria-label="解题提示">
+        <div class="titlebar">
+          <h2><span data-icon="bulb"></span><span id="technique"></span></h2>
+          <button id="closeHint" class="icon" data-icon="x" aria-label="关闭提示"></button>
+        </div>
+        <p id="explanation"></p>
+        <div class="hint-actions">
+          <button id="dismiss" class="soft">自己试试</button>
+          <button id="advance" class="primary">看推理</button>
+        </div>
+      </section>
+      <section id="solved" hidden>
+        <div class="trophy" data-icon="check"></div>
+        <h2>解出来了！</h2>
+        <p id="result"></p>
+        <div class="hint-actions">
+          <button id="replay" class="soft">重玩</button>
+          <button id="next" class="primary">下一题</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog id="collection" aria-labelledby="bookTitle">
+    <div class="titlebar">
+      <h2 id="bookTitle">题库</h2><button class="icon close" data-icon="x" aria-label="关闭"></button>
+    </div>
+    <div class="tabs" id="levels"></div>
+    <div class="book-info"><span id="rating"></span><span id="completed"></span></div>
+    <div id="list"></div>
+    <div class="book-bottom">
+      <button class="soft" id="restart" data-icon="refresh">重玩本题</button>
+      <button class="primary" id="random" data-icon="shuffle">随机一题</button>
+    </div>
+  </dialog>
+  <dialog id="entry" aria-labelledby="entryTitle">
+    <div class="titlebar">
+      <h2 id="entryTitle">导入数独</h2><button class="icon close" data-icon="x" aria-label="关闭"></button>
+    </div>
+    <div class="tabs">
+      <button id="pasteTab" aria-pressed="true">粘贴题目</button>
+      <button id="drawTab" aria-pressed="false">逐格录入</button>
+    </div>
+    <div id="pasteArea">
+      <label for="source">按行输入 81 格，空格用 0 或英文句点代替。</label>
+      <textarea id="source" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" rows="5" maxlength="4096" placeholder="例如  009000038…"></textarea>
+      <div class="row">
+        <button id="file" data-icon="file">从文件读取</button>
+        <input type="file" id="reader" hidden accept=".txt,.sdk,.csv,text/plain,text/csv">
+        <span id="count">0 / 81</span>
+      </div>
+    </div>
+    <div id="drawArea" hidden>
+      <div class="board" id="draft" aria-label="录入盘面"></div>
+      <div id="draftKeys"></div>
+      <div class="row"><span>点格子，再点数字</span><button id="draftClear">清空</button></div>
+    </div>
+    <p id="error" role="alert"></p>
+    <button id="begin" class="primary wide">验证并开始</button>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirmTitle">
+    <div class="titlebar">
+      <h2 id="confirmTitle">重新开始本题？</h2><button class="icon close" data-icon="x" aria-label="关闭"></button>
+    </div>
+    <p>本题的填写记录、笔记和计时将被清空，其他题目的进度会保留。</p>
+    <div class="hint-actions"><button id="cancel" class="soft">取消</button><button id="reset" class="primary">重新开始</button></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <noscript>请在浏览器中启用 JavaScript 以开始数独。</noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
